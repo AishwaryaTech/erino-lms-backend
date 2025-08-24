@@ -1,0 +1,56 @@
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+enum LeadSource {
+  website
+  facebook_ads
+  google_ads
+  referral
+  events
+  other
+}
+
+enum LeadStatus {
+  new
+  contacted
+  qualified
+  lost
+  won
+}
+
+model User {
+  id        Int      @id @default(autoincrement())
+  email     String   @unique
+  password  String
+  createdAt DateTime @default(now())
+  leads     Lead[]
+}
+
+model Lead {
+  id               Int         @id @default(autoincrement())
+  first_name       String
+  last_name        String
+  email            String      @unique
+  phone            String
+  company          String
+  city             String
+  state            String
+  source           LeadSource
+  status           LeadStatus
+  score            Int         @default(0)
+  lead_value       Float
+  last_activity_at DateTime?
+  is_qualified     Boolean     @default(false)
+  created_at       DateTime    @default(now())
+  updated_at       DateTime    @updatedAt
+
+  // ownership
+  userId Int
+  user   User        @relation(fields: [userId], references: [id])
+}
